@@ -11,11 +11,20 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.work.BackoffPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.trio.workmanagertutorial.ui.theme.UploadWorker
 import com.trio.workmanagertutorial.ui.theme.WorkManagerTutorialTheme
+import java.time.Duration
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        //schedule the one-time job
+        scheduleOneTimeUpload()
         enableEdgeToEdge()
         setContent {
             WorkManagerTutorialTheme {
@@ -28,7 +37,17 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    fun scheduleOneTimeUpload(){
+        val workRequest = OneTimeWorkRequestBuilder<UploadWorker>()
+            .setInitialDelay(Duration.ofSeconds(10))
+            .setBackoffCriteria(BackoffPolicy.LINEAR, duration = Duration.ofSeconds(10))
+            .build()
+
+        WorkManager.getInstance(applicationContext).enqueue(workRequest)
+    }
+
 }
+
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
